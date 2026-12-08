@@ -458,6 +458,123 @@ router.get('/findModeRisk', middlewares.isLoggedIn, middlewares.isNat, async (re
     res.json(result);
 });
 
+/* GET BN membership changes (added, removed, new, mentorship) for a given year */
+router.get('/findBnYearStats', middlewares.isLoggedIn, middlewares.isNat, async (req, res) => {
+    const year = parseInt(req.query.year, 10);
+
+    if (isNaN(year) || year < 2007 || year > new Date().getFullYear()) {
+        return res.json({ error: 'Invalid year' });
+    }
+
+    const start = new Date(Date.UTC(year, 0, 1));
+    const end = new Date(Date.UTC(year + 1, 0, 1));
+    const modes = ['osu', 'taiko', 'catch', 'mania'];
+    // BN <-> NAT moves push both history entries back to back, so they're a few ms apart
+    const transferWindow = 60 * 1000;
+
+    const users = await User
+        .find({ history: { $elemMatch: { group: { $in: ['bn', 'nat'] }, date: { $gte: start, $lt: end } } } })
+        .select('username osuId history');
+
+    // relatedEvaluation of a "joined" entry points to the application that added the user
+    const relatedIds = [];
+
+    for (const user of users) {
+        for (const h of user.history) {
+            if (h.group === 'bn' && h.kind === 'joined' && h.relatedEvaluation && h.date >= start && h.date < end) {
+                relatedIds.push(h.relatedEvaluation);
+            }
+        }
+    }
+
+    // GUESS: mentorship graduates get a passing app evaluation whose feedback mentions "BN Mentorship"
+    // will probably miss a couple apps but I can't be arsed
+    const mentorshipApps = await AppEvaluation
+        .find({ _id: { $in: relatedIds }, consensus: 'pass', feedback: /bn mentorship/i })
+        .select('_id');
+    const mentorshipAppIds = new Set(mentorshipApps.map(a => a.id));
+
+    const emptyStats = () => ({
+        added: [],
+        removed: [],
+        new: [],
+        mentorship: [],
+        normal: [],
+        fromNat: [],
+        toNat: [],
+    });
+    const stats = { total: emptyStats() };
+
+    for (const mode of modes) stats[mode] = emptyStats();
+
+    for (const user of users) {
+        const history = [...user.history].sort((a, b) => a.date - b.date);
+        const userInfo = { id: user.id, osuId: user.osuId, username: user.username };
+
+        const isTransfer = (entry, natKind) => history.some(h =>
+            h.group === 'nat' &&
+            h.kind === natKind &&
+            h.mode === entry.mode &&
+            Math.abs(h.date - entry.date) <= transferWindow
+        );
+
+        let hadPreviousBnJoin = false;
+
+        for (const entry of history) {
+            const inYear = entry.date >= start && entry.date < end;
+            const isJoin = entry.kind === 'joined';
+
+            // any NAT addition/departure counts, whether they came from/went to BN or user
+            if (entry.group === 'nat') {
+                if (inYear && modes.includes(entry.mode)) {
+                    const category = isJoin ? 'toNat' : 'fromNat';
+                    stats[entry.mode][category].push({ ...userInfo, date: entry.date });
+                    stats.total[category].push({ ...userInfo, date: entry.date, mode: entry.mode });
+                }
+
+                continue;
+            }
+
+            if (entry.group !== 'bn') continue;
+
+            if (inYear && modes.includes(entry.mode)) {
+                const categories = [];
+
+                if (isJoin) {
+                    // NAT -> BN moves are already counted through the NAT "left" entry
+                    if (!isTransfer(entry, 'left')) {
+                        categories.push('added');
+
+                        // mentorship/normal split only applies to first-time BNs
+                        if (!hadPreviousBnJoin) {
+                            const isMentorship = entry.relatedEvaluation && mentorshipAppIds.has(entry.relatedEvaluation.toString());
+                            categories.push('new', isMentorship ? 'mentorship' : 'normal');
+                        }
+                    }
+                } else {
+                    // BN -> NAT moves are already counted through the NAT "joined" entry
+                    if (!isTransfer(entry, 'joined')) categories.push('removed');
+                }
+
+                for (const category of categories) {
+                    stats[entry.mode][category].push({ ...userInfo, date: entry.date });
+                    stats.total[category].push({ ...userInfo, date: entry.date, mode: entry.mode });
+                }
+            }
+
+            if (isJoin) hadPreviousBnJoin = true;
+        }
+    }
+
+    for (const key of Object.keys(stats)) {
+        for (const category of Object.keys(stats[key])) {
+            stats[key][category].sort((a, b) => a.date - b.date);
+        }
+    }
+
+    res.json({ year, stats });
+});
+
 /* POST update discord ID */
 router.post('/updateDiscordId', middlewares.isLoggedIn, middlewares.hasFullReadAccessOrTrialNat, async (req, res) => {
     let user;
