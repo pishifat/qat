@@ -268,7 +268,7 @@ router.get('/callback', async (req, res) => {
 
                 user.modesInfo = modesInfo;
                 await user.save();
-            } else if (user.isPishifat) {
+            } else if (user.osuId === 3178418) { // actual real pishifat
                 user.modesInfo = [{
                     mode: 'none',
                     level: 'evaluator',
