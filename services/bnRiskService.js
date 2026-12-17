@@ -132,6 +132,27 @@ async function storeOnActiveBnEval(userId, mode, result) {
     );
 }
 
+function userIdOf(userId) {
+    if (!userId || typeof userId !== 'object') return userId;
+
+    return userId.id || userId._id || userId;
+}
+
+async function persistUserRisk(userId, mode, result, calculatedAt = new Date()) {
+    if (!result || result.error || !isGameplayMode(mode)) return;
+
+    await UserRisk.findOneAndUpdate(
+        { user: userIdOf(userId), mode },
+        {
+            score: result.score,
+            level: result.level,
+            limitedHistory: Boolean(result.limitedHistory),
+            calculatedAt,
+        },
+        { upsert: true }
+    );
+}
+
 async function recalculateActiveBnEval(userId, mode) {
     const evaluations = await Evaluation.find({
         user: userId,
@@ -148,7 +169,11 @@ async function recalculateActiveBnEval(userId, mode) {
         result = await calculateAndStoreForEvaluation(evaluation);
     }
 
-    return result || calculateBnRisk(userId, mode);
+    const userRiskResult = await calculateBnRisk(userId, mode);
+
+    await persistUserRisk(userId, mode, userRiskResult);
+
+    return result || userRiskResult;
 }
 
 async function calculateAndStoreForEvaluation(evaluation) {
@@ -347,17 +372,7 @@ async function syncAllUserRisks() {
                     if (risk.error) {
                         userRiskSyncStatus.failed += 1;
                     } else {
-                        await UserRisk.findOneAndUpdate(
-                            { user: user.id, mode },
-                            {
-                                score: risk.score,
-                                level: risk.level,
-                                limitedHistory: Boolean(risk.limitedHistory),
-                                calculatedAt: now,
-                            },
-                            { upsert: true }
-                        );
-
+                        await persistUserRisk(user.id, mode, risk, now);
                         keep.push({ user: user.id, mode });
                         updated += 1;
                     }
