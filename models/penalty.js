@@ -15,6 +15,8 @@ const penaltySchema = new mongoose.Schema({
     },
     reason: { type: String, required: true },
     createdBy: { type: 'ObjectId', ref: 'User', required: true },
+    deletedAt: { type: Date, default: null },
+    deletedBy: { type: 'ObjectId', ref: 'User', default: null },
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
 penaltySchema.index({ user: 1, mode: 1, createdAt: -1 });

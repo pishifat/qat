@@ -8,6 +8,8 @@ export interface IPenaltyDocument extends Document {
     severity: string;
     reason: string;
     createdBy: IUserDocument;
+    deletedAt?: Date | null;
+    deletedBy?: IUserDocument | null;
     createdAt?: Date;
     updatedAt?: Date;
 }

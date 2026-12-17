@@ -42,45 +42,59 @@
                     v-for="penalty in penalties"
                     :key="penalty.id"
                     class="py-2"
+                    :class="{ 'penalty-deleted': penalty.deletedAt }"
                 >
-                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                    <div
+                        class="d-flex flex-wrap align-items-center gap-2 small"
+                        :class="{ 'cursor-pointer': penalty.deletedAt }"
+                        @click="penalty.deletedAt && toggleDeleted(penalty.id)"
+                    >
+                        <i
+                            v-if="penalty.deletedAt"
+                            :class="isDeletedExpanded(penalty.id) ? 'fas fa-angle-down' : 'fas fa-angle-right'"
+                        />
                         <span class="text-secondary">{{ toStandardDate(penalty.createdAt) }}</span>
                         <span :class="severityClass(penalty.severity)">
                             {{ severityLabel(penalty.severity) }}
                         </span>
                         <span>· {{ typeLabel(penalty.type) }}</span>
                         <span v-if="!lockMode" class="text-secondary">· {{ formatMode(penalty.mode) }}</span>
+                        <span v-if="penalty.deletedAt" class="text-secondary">
+                            · Deleted {{ toStandardDate(penalty.deletedAt) }} by {{ penalty.deletedBy && penalty.deletedBy.username }}
+                        </span>
                     </div>
-                    <div>{{ penalty.reason }}</div>
-                    <div class="small text-secondary">
-                        Added by: {{ penalty.createdBy && penalty.createdBy.username }}
-                        <a
-                            v-if="penalty.canEdit"
-                            href="#"
-                            class="ms-2"
-                            @click.prevent="startEdit(penalty)"
-                        >
-                            edit
-                        </a>
-                        <a
-                            v-if="penalty.canDelete"
-                            href="#"
-                            class="ms-2 text-danger"
-                            @click.prevent="remove(penalty)"
-                        >
-                            delete
-                        </a>
-                    </div>
-                    <penalty-form
-                        v-if="editingId === penalty.id"
-                        class="mt-2"
-                        :user-id="userId"
-                        :modes="modes"
-                        :lock-mode="lockMode"
-                        :penalty="penalty"
-                        @saved="onUpdated"
-                        @cancel="editingId = null"
-                    />
+                    <template v-if="!penalty.deletedAt || isDeletedExpanded(penalty.id)">
+                        <div>{{ penalty.reason }}</div>
+                        <div class="small text-secondary">
+                            Added by: {{ penalty.createdBy && penalty.createdBy.username }}
+                            <a
+                                v-if="penalty.canEdit"
+                                href="#"
+                                class="ms-2"
+                                @click.prevent="startEdit(penalty)"
+                            >
+                                edit
+                            </a>
+                            <a
+                                v-if="penalty.canDelete"
+                                href="#"
+                                class="ms-2 text-danger"
+                                @click.prevent="remove(penalty)"
+                            >
+                                delete
+                            </a>
+                        </div>
+                        <penalty-form
+                            v-if="editingId === penalty.id"
+                            class="mt-2"
+                            :user-id="userId"
+                            :modes="modes"
+                            :lock-mode="lockMode"
+                            :penalty="penalty"
+                            @saved="onUpdated"
+                            @cancel="editingId = null"
+                        />
+                    </template>
                 </li>
             </ul>
         </div>
@@ -134,6 +148,7 @@ export default {
             isLoading: false,
             showForm: false,
             editingId: null,
+            expandedDeletedIds: [],
         };
     },
     computed: {
@@ -214,20 +229,34 @@ export default {
             this.editingId = null;
             this.$emit('changed');
         },
+        isDeletedExpanded(id) {
+            return this.expandedDeletedIds.includes(id);
+        },
+        toggleDeleted(id) {
+            const index = this.expandedDeletedIds.indexOf(id);
+
+            if (index === -1) this.expandedDeletedIds.push(id);
+            else this.expandedDeletedIds.splice(index, 1);
+        },
         startEdit(penalty) {
             this.showForm = false;
             this.editingId = penalty.id;
         },
         async remove(penalty) {
-            if (!confirm('Delete this penalty? This cannot be undone.')) return;
+            if (!confirm('Delete this penalty?')) return;
 
             const data = await this.$http.executeDelete('/penalties/' + penalty.id);
 
-            if (this.$http.isValid(data)) {
-                this.penalties = this.penalties.filter(item => item.id !== penalty.id);
-                this.$emit('changed');
+            if (this.$http.isValid(data) && data.penalty) {
+                this.onUpdated(data.penalty);
             }
         },
     },
 };
 </script>
+
+<style scoped>
+.penalty-deleted {
+    opacity: 0.55;
+}
+</style>

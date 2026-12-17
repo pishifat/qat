@@ -99,7 +99,7 @@ async function calculateBnRisk(userId, mode, options = {}) {
     const bnEvaluations = evaluations.filter(evaluation => !isNatEvaluation(evaluation));
 
     const [penalties, resets] = await Promise.all([
-        Penalty.find({ user: userId, mode }).sort({ createdAt: -1 }),
+        Penalty.find({ user: userId, mode, deletedAt: null }).sort({ createdAt: -1 }),
         getAttributedNominationResets(user.osuId, [mode], minDate, maxDate),
     ]);
 

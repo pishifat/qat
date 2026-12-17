@@ -15,14 +15,19 @@ router.use(middlewares.isNatOrTrialNat);
 
 const defaultPopulate = [
     { path: 'createdBy', select: 'username osuId' },
+    { path: 'deletedBy', select: 'username osuId' },
     { path: 'user', select: 'username osuId modesInfo groups' },
 ];
 
 const TYPE_VALUES = Object.values(PenaltyType);
 const SEVERITY_VALUES = Object.values(PenaltySeverity);
 
+function isPenaltyDeleted(penalty) {
+    return Boolean(penalty && penalty.deletedAt);
+}
+
 function canEditPenalty(viewer, penalty) {
-    if (!viewer || !viewer.isNat) return false;
+    if (!viewer || !viewer.isNat || isPenaltyDeleted(penalty)) return false;
     if (viewer.isNatLeader) return true;
 
     const creatorId = penalty.createdBy && (penalty.createdBy.id || penalty.createdBy._id || penalty.createdBy);
@@ -30,11 +35,15 @@ function canEditPenalty(viewer, penalty) {
     return creatorId && String(creatorId) === String(viewer.id);
 }
 
+function canDeletePenalty(viewer, penalty) {
+    return Boolean(viewer && viewer.isNat && !isPenaltyDeleted(penalty));
+}
+
 function serializePenalty(penalty, viewer) {
     const obj = penalty.toObject ? penalty.toObject() : penalty;
 
     obj.canEdit = canEditPenalty(viewer, penalty);
-    obj.canDelete = Boolean(viewer && viewer.isNatLeader);
+    obj.canDelete = canDeletePenalty(viewer, penalty);
 
     return obj;
 }
@@ -180,6 +189,10 @@ router.patch('/:id', middlewares.isNat, async (req, res) => {
         .populate(defaultPopulate)
         .orFail();
 
+    if (isPenaltyDeleted(penalty)) {
+        return res.json({ error: 'You cannot edit a deleted penalty' });
+    }
+
     if (!canEditPenalty(res.locals.userRequest, penalty)) {
         return res.json({ error: 'You cannot edit this penalty' });
     }
@@ -254,22 +267,19 @@ router.patch('/:id', middlewares.isNat, async (req, res) => {
     penaltyWebhook(req.session, discord.webhookColors.orange, 'Edited', penalty);
 });
 
-/* DELETE penalty */
-router.delete('/:id', middlewares.isNatLeader, async (req, res) => {
+/* DELETE penalty (soft) */
+router.delete('/:id', middlewares.isNat, async (req, res) => {
     const penalty = await Penalty
         .findById(req.params.id)
         .populate(defaultPopulate)
         .orFail();
 
+    if (isPenaltyDeleted(penalty)) {
+        return res.json({ error: 'This penalty is already deleted' });
+    }
+
     const userId = penalty.user.id || penalty.user._id;
     const mode = penalty.mode;
-    const webhookPenalty = {
-        user: penalty.user,
-        mode: penalty.mode,
-        type: penalty.type,
-        severity: penalty.severity,
-        reason: penalty.reason,
-    };
     const before = {
         mode: penalty.mode,
         type: penalty.type,
@@ -277,7 +287,10 @@ router.delete('/:id', middlewares.isNatLeader, async (req, res) => {
         reason: penalty.reason,
     };
 
-    await penalty.deleteOne();
+    penalty.deletedAt = new Date();
+    penalty.deletedBy = res.locals.userRequest.id;
+    await penalty.save();
+    await penalty.populate(defaultPopulate);
     await bnRiskService.recalculateActiveBnEval(userId, mode);
 
     Logger.generate(
@@ -288,9 +301,12 @@ router.delete('/:id', middlewares.isNatLeader, async (req, res) => {
         { before }
     );
 
-    res.json({ success: 'Penalty deleted' });
+    res.json({
+        penalty: serializePenalty(penalty, res.locals.userRequest),
+        success: 'Penalty deleted',
+    });
 
-    penaltyWebhook(req.session, discord.webhookColors.black, 'Deleted', webhookPenalty);
+    penaltyWebhook(req.session, discord.webhookColors.black, 'Deleted', penalty);
 });
 
 module.exports = router;
