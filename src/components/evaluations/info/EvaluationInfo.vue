@@ -104,7 +104,7 @@
                     :modes="[selectedEvaluation.mode]"
                     :lock-mode="true"
                     :initial-mode="selectedEvaluation.mode"
-                    :can-create="Boolean(loggedInUser.isNat || loggedInUser.isTrialNat)"
+                    :can-create="Boolean(loggedInUser.isNat)"
                     :refresh-nonce="penaltyNonce"
                     @changed="onPenaltyChanged"
                 />

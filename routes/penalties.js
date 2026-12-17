@@ -22,7 +22,7 @@ const TYPE_VALUES = Object.values(PenaltyType);
 const SEVERITY_VALUES = Object.values(PenaltySeverity);
 
 function canEditPenalty(viewer, penalty) {
-    if (!viewer) return false;
+    if (!viewer || !viewer.isNat) return false;
     if (viewer.isNatLeader) return true;
 
     const creatorId = penalty.createdBy && (penalty.createdBy.id || penalty.createdBy._id || penalty.createdBy);
@@ -128,7 +128,7 @@ router.get('/user/:userId/risk', async (req, res) => {
 });
 
 /* POST create penalty */
-router.post('/', async (req, res) => {
+router.post('/', middlewares.isNat, async (req, res) => {
     const { userId, mode, type, severity, reason } = req.body;
 
     if (!userId || !mode || !type || !severity || !reason || !String(reason).trim()) {
@@ -174,7 +174,7 @@ router.post('/', async (req, res) => {
 });
 
 /* PATCH edit penalty */
-router.patch('/:id', async (req, res) => {
+router.patch('/:id', middlewares.isNat, async (req, res) => {
     const penalty = await Penalty
         .findById(req.params.id)
         .populate(defaultPopulate)
