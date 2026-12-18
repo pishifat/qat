@@ -150,6 +150,7 @@ async function findUniqueNominationsCount(initialDate, endDate, user, mode) {
  *
  * activity is counted based on calendar months (not rolling 30-day periods)
  * partial months (first and last) are included
+ * months overlapping BN tenure are excluded (already counted in bnDuration)
  */
 async function findAdditionalBnMonths (user) {
     const bnSiteLeftTheWomb = new Date('2019-05-01');
@@ -159,6 +160,7 @@ async function findAdditionalBnMonths (user) {
 
     if (user.natDuration) {
         const natHistory = user.history.filter(h => h.group == 'nat');
+        const bnHistory = user.history.filter(h => h.group == 'bn');
 
         for (let j = 0; j < natHistory.length; j++) {
             if (!(j % 2)) {
@@ -189,14 +191,17 @@ async function findAdditionalBnMonths (user) {
                         ? endDate
                         : currentMonthEnd.toDate();
 
-                    const count = await findUniqueNominationsCount(monthStart, monthEnd, user, historyElement.mode);
+                    // exclusiveEnd: leaving BN at the NAT join timestamp is not overlap
+                    if (!checkTenureOverlap(bnHistory, monthStart, monthEnd, true)) {
+                        const count = await findUniqueNominationsCount(monthStart, monthEnd, user, historyElement.mode);
 
-                    // Determine activity requirement based on the start of the month being checked
-                    const oldActivityRequirement = (historyElement.mode == 'mania' || historyElement.mode == 'catch') ? 2 : 3;
-                    const newActivityRequirement = 2;
-                    const bnActivityRequirement = monthStart < activityRequirementChange ? oldActivityRequirement : newActivityRequirement;
+                        // Determine activity requirement based on the start of the month being checked
+                        const oldActivityRequirement = (historyElement.mode == 'mania' || historyElement.mode == 'catch') ? 2 : 3;
+                        const newActivityRequirement = 2;
+                        const bnActivityRequirement = monthStart < activityRequirementChange ? oldActivityRequirement : newActivityRequirement;
 
-                    if (count >= bnActivityRequirement) bnMonths++;
+                        if (count >= bnActivityRequirement) bnMonths++;
+                    }
 
                     // Move to next calendar month
                     currentMonthStart = moment(currentMonthStart).add(1, 'month').startOf('month');
@@ -260,9 +265,10 @@ function findMissingContent(discussion, consensus, isNatEval = false) {
  * @param {Array} history - Array of history entries for a specific group (bn or nat)
  * @param {Date} startDate - Start of the date range
  * @param {Date} endDate - End of the date range
+ * @param {boolean} [exclusiveEnd=false] - treat tenure as [joined, left); a leave at startDate is not overlap
  * @returns {boolean} - True if the user was in the group during any part of the date range
  */
-function checkTenureOverlap(history, startDate, endDate) {
+function checkTenureOverlap(history, startDate, endDate, exclusiveEnd = false) {
     if (!history || history.length === 0) return false;
 
     const sortedHistory = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -295,8 +301,11 @@ function checkTenureOverlap(history, startDate, endDate) {
 
         const periodEnd = leftEvent ? new Date(leftEvent.date) : new Date(); // Use current date if still active
 
-        // Check if this period overlaps with the query date range
-        if (periodStart <= endDate && periodEnd >= startDate) {
+        const overlaps = exclusiveEnd
+            ? periodStart < endDate && periodEnd > startDate
+            : periodStart <= endDate && periodEnd >= startDate;
+
+        if (overlaps) {
             return true;
         }
     }

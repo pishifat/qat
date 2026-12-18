@@ -12,7 +12,7 @@
     "deploy": "npm run build && pm2 restart bn",
     "lint": "eslint .",
     "tsc": "tsc",
-    "test": "node --test tests/bnRisk/bnRiskEngine.test.js",
+    "test": "node --test tests/bnRisk/bnRiskEngine.test.js tests/scrap/findAdditionalBnMonths.test.js",
     "embed:cr-fingerprints": "node scripts/embedCrFingerprints.js"
   },
   "dependencies": {
