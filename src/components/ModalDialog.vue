@@ -21,6 +21,8 @@
 </template>
 
 <script>
+import { Modal } from 'bootstrap';
+
 export default {
     name: 'ModalDialog',
     props: {
@@ -49,8 +51,24 @@ export default {
     beforeUnmount() {
         this.$el.removeEventListener('shown.bs.modal', this.applyDocumentTitle);
         this.$el.removeEventListener('hidden.bs.modal', this.restoreDocumentTitle);
+        this.closeOnUnmount();
     },
     methods: {
+        closeOnUnmount() {
+            const el = this.$el;
+            const modal = Modal.getInstance(el);
+            if (!modal) return;
+
+            el.addEventListener('hidden.bs.modal', () => {
+                modal.dispose();
+                el.remove();
+            }, { once: true });
+
+            el.addEventListener('shown.bs.modal', () => modal.hide(), { once: true });
+
+            el.classList.remove('fade');
+            modal.hide();
+        },
         applyDocumentTitle() {
             if (this.documentTitle && this.$el.classList.contains('show')) {
                 document.title = `${this.documentTitle} · BN Management`;
