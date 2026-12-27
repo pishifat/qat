@@ -1,6 +1,6 @@
 <template>
     <div>
-        <router-link :to="'/evalarchive?id=' + evaluation.id" class="small">
+        <router-link :to="evaluationLink" class="small">
             {{ evaluation.archivedAt ? evaluation.archivedAt.toString().slice(0,10) : evaluation.deadline.toString().slice(0,10) }}
             -
             <mode-display
@@ -34,6 +34,7 @@
 </template>
 
 <script>
+import { mapState } from 'vuex';
 import evaluations from '../../../../mixins/evaluations.js';
 import ModeDisplay from '../../../ModeDisplay.vue';
 
@@ -55,6 +56,16 @@ export default {
         };
     },
     computed: {
+        ...mapState([
+            'loggedInUser',
+        ]),
+        evaluationLink () {
+            if (this.loggedInUser?.isTrialNat) {
+                return '/message?eval=' + this.evaluation.id;
+            }
+
+            return '/evalarchive?id=' + this.evaluation.id;
+        },
         consensus () {
             return this.evaluation.consensus;
         },
