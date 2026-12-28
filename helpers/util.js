@@ -230,6 +230,21 @@ function formatModeForDatabase(mode) {
     }
 }
 
+/**
+ * A good terms departure (BN resignation or NAT removal) stops counting towards the BN re-join bypass
+ * once the user gets removed from BN in the same mode afterwards.
+ *
+ * @param {Array<{ mode: string, archivedAt: Date }>} departures
+ * @param {Array<{ mode: string, archivedAt: Date }>} removals archived `removeFromBn` evals
+ * @returns {Array} departures without a later removal
+ */
+function excludeSupersededDepartures(departures, removals) {
+    return departures.filter(departure => !removals.some(removal =>
+        removal.mode === departure.mode &&
+        new Date(removal.archivedAt) > new Date(departure.archivedAt)
+    ));
+}
+
 module.exports = {
     escapeUsername,
     escapeRegex,
@@ -247,4 +262,5 @@ module.exports = {
     isValidMongoId,
     formatMode,
     formatModeForDatabase,
+    excludeSupersededDepartures,
 };

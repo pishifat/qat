@@ -22,7 +22,7 @@ router.get('/relevantInfo', async (req, res) => {
 
     const oneYearAgo = moment().subtract(1, 'years').toDate();
 
-    let [resignations, natGoodTerms, activeApps, cooldownApps, cooldownEvals, cooldownResignations, totalActiveApplications] = await Promise.all([
+    let [resignations, natGoodTerms, activeApps, cooldownApps, cooldownEvals, cooldownResignations, totalActiveApplications, recentRemovals] = await Promise.all([
         ResignationEvaluation
             .find({
                 user: req.session.mongoId,
@@ -72,6 +72,14 @@ router.get('/relevantInfo', async (req, res) => {
                 active: true,
             })
             .select('createdAt mode discussion isRejoinRequest'),
+        BnEvaluation
+            .find({
+                user: req.session.mongoId,
+                active: false,
+                consensus: 'removeFromBn',
+                archivedAt: { $gt: oneYearAgo },
+            })
+            .select('mode archivedAt'),
     ]);
 
     activeApps = activeApps.map(app => {
@@ -81,7 +89,7 @@ router.get('/relevantInfo', async (req, res) => {
         return app;
     });
 
-    resignations = resignations.concat(natGoodTerms).sort((a, b) => new Date(b.archivedAt) - new Date(a.archivedAt));
+    resignations = util.excludeSupersededDepartures(resignations.concat(natGoodTerms), recentRemovals).sort((a, b) => new Date(b.archivedAt) - new Date(a.archivedAt));
 
     res.json({
         resignations,
@@ -365,7 +373,7 @@ router.post('/rejoinApply', middlewares.isLoggedIn, async (req, res) => {
 
     const oneYearAgo = moment().subtract(1, 'years').toDate();
 
-    const [cooldownApp, cooldownEval, lastResignation, natGoodTerms] = await Promise.all([
+    const [cooldownApp, cooldownEval, resignations, natGoodTerms, recentRemovals] = await Promise.all([
         AppEvaluation.findOne({
             user: req.session.mongoId,
             mode,
@@ -380,19 +388,15 @@ router.post('/rejoinApply', middlewares.isLoggedIn, async (req, res) => {
             consensus: 'removeFromBn',
             cooldownDate: { $gt: new Date() },
         }),
-        ResignationEvaluation
-            .findOne({
-                user: req.session.mongoId,
-                active: false,
-                mode,
-                consensus: ResignationConsensus.ResignedOnGoodTerms,
-                archivedAt: { $gt: oneYearAgo },
-                cooldownDate: { $lt: new Date() },
-            })
-            .sort({
-                createdAt: -1,
-            }),
-        BnEvaluation.findOne({
+        ResignationEvaluation.find({
+            user: req.session.mongoId,
+            active: false,
+            mode,
+            consensus: ResignationConsensus.ResignedOnGoodTerms,
+            archivedAt: { $gt: oneYearAgo },
+            cooldownDate: { $lt: new Date() },
+        }),
+        BnEvaluation.find({
             user: req.session.mongoId,
             active: false,
             mode,
@@ -401,10 +405,19 @@ router.post('/rejoinApply', middlewares.isLoggedIn, async (req, res) => {
             archivedAt: { $gt: oneYearAgo },
             cooldownDate: { $lt: new Date() },
         }),
+        BnEvaluation.find({
+            user: req.session.mongoId,
+            active: false,
+            mode,
+            consensus: 'removeFromBn',
+            archivedAt: { $gt: oneYearAgo },
+        }).select('mode archivedAt'),
     ]);
 
+    const eligibleDepartures = util.excludeSupersededDepartures(resignations.concat(natGoodTerms), recentRemovals);
+
     // security for people who try to circumvent front-end
-    if (cooldownApp || cooldownEval || (!lastResignation && !natGoodTerms)) {
+    if (cooldownApp || cooldownEval || !eligibleDepartures.length) {
         return res.json({
             error: `You are not eligible to re-join right now.`,
         });
