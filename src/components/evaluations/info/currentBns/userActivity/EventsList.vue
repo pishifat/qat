@@ -7,17 +7,36 @@
             >{{ header }} <i class="fas fa-angle-down" /></a>
             ({{ isLoading ? '...' : events ? events.length : '0' }})
         </div>
-        <div v-if="events" :id="eventsId" class="collapse">
+        <div v-if="events" :id="eventsId" class="collapse eval-period-wrapper">
             <data-table
                 v-if="events.length"
+                :class="{ 'eval-period-gutter': periods.max }"
+                :style="{ '--eval-period-markers': periods.max }"
                 :headers="['Date', 'Mapset', 'Host']"
             >
                 <tr
-                    v-for="event in events"
+                    v-for="(event, i) in events"
                     :key="event.id"
-                    :class="{ 'events-list-reviewed': canMarkReviewed && event.isReviewed }"
+                    :class="{
+                        'events-list-reviewed': canMarkReviewed && event.isReviewed,
+                        'eval-period-start': periods.before[i],
+                        'eval-period-end': i == events.length - 1 && periods.after.length,
+                    }"
                 >
                     <td class="text-nowrap">
+                        <eval-period-markers
+                            v-if="periods.before[i]"
+                            :evaluations="periods.before[i]"
+                            :mongo-id="mongoId"
+                            :show-mode="showEvalMode"
+                        />
+                        <eval-period-markers
+                            v-if="i == events.length - 1 && periods.after.length"
+                            :evaluations="periods.after"
+                            :mongo-id="mongoId"
+                            :show-mode="showEvalMode"
+                            at-bottom
+                        />
                         {{ toMonthDayYear(timestamp(event)) }}
                     </td>
                     <td>
@@ -125,6 +144,8 @@
 
 <script>
 import { mapState } from 'vuex';
+import EvalPeriodMarkers from './EvalPeriodMarkers.vue';
+import { placeEvalPeriods } from '../../../../../helpers/evalPeriods.mjs';
 import DataTable from '../../../../DataTable.vue';
 import ModeDisplay from '../../../../ModeDisplay.vue';
 import UserLink from '../../../../UserLink.vue';
@@ -132,6 +153,7 @@ import UserLink from '../../../../UserLink.vue';
 export default {
     name: 'EventsList',
     components: {
+        EvalPeriodMarkers,
         DataTable,
         ModeDisplay,
         UserLink,
@@ -154,6 +176,20 @@ export default {
         osuId: {
             type: Number,
             required: true,
+        },
+        evalPeriods: {
+            type: Array,
+            default() {
+                return [];
+            },
+        },
+        mongoId: {
+            type: String,
+            required: true,
+        },
+        showEvalMode: {
+            type: Boolean,
+            default: false,
         },
         isEvaluation: {
             type: Boolean,
@@ -185,6 +221,9 @@ export default {
     computed: {
         ...mapState('activity', ['isLoading']),
         ...mapState(['loggedInUser']),
+        periods() {
+            return placeEvalPeriods(this.events, this.evalPeriods);
+        },
         canMarkReviewed() {
             return this.loggedInUser && (this.loggedInUser.isNat || this.loggedInUser.isTrialNat) && this.isEvaluation;
         },

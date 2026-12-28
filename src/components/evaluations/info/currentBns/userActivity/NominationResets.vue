@@ -7,7 +7,7 @@
             >{{ header }} <i class="fas fa-angle-down" /></a>
             ({{ isLoading ? '...' : events ? filteredEvents.length : '0' }})
         </div>
-        <div v-if="events" :id="eventsId" class="collapse overflow-auto text-break">
+        <div v-if="events" :id="eventsId" class="collapse overflow-auto text-break eval-period-wrapper">
             <div
                 v-if="loggedInUser && loggedInUser.isNatOrTrialNat && events && events.length && (eventsId == 'nominationsDisqualified' || eventsId == 'nominationsPopped')"
                 class="text-secondary small"
@@ -21,10 +21,32 @@
             </div>
             <data-table
                 v-if="filteredEvents.length"
+                :class="{ 'eval-period-gutter': periods.max }"
+                :style="{ '--eval-period-markers': periods.max }"
                 :headers="['Date', 'Mapset', 'Reason']"
             >
-                <tr v-for="event in filteredEvents" :key="event._id">
+                <tr
+                    v-for="(event, i) in filteredEvents"
+                    :key="event._id"
+                    :class="{
+                        'eval-period-start': periods.before[i],
+                        'eval-period-end': i == filteredEvents.length - 1 && periods.after.length,
+                    }"
+                >
                     <td class="text-nowrap">
+                        <eval-period-markers
+                            v-if="periods.before[i]"
+                            :evaluations="periods.before[i]"
+                            :mongo-id="mongoId"
+                            :show-mode="showEvalMode"
+                        />
+                        <eval-period-markers
+                            v-if="i == filteredEvents.length - 1 && periods.after.length"
+                            :evaluations="periods.after"
+                            :mongo-id="mongoId"
+                            :show-mode="showEvalMode"
+                            at-bottom
+                        />
                         {{ toMonthDayYear(event.timestamp) }}
                     </td>
                     <td class="w-25">
@@ -78,6 +100,8 @@
 <script>
 import { mapState } from 'vuex';
 import NominationResetEditing from './NominationResetEditing.vue';
+import EvalPeriodMarkers from './EvalPeriodMarkers.vue';
+import { placeEvalPeriods } from '../../../../../helpers/evalPeriods.mjs';
 import DataTable from '../../../../DataTable.vue';
 import ModeDisplay from '../../../../ModeDisplay.vue';
 
@@ -85,6 +109,7 @@ export default {
     name: 'NominationResets',
     components: {
         NominationResetEditing,
+        EvalPeriodMarkers,
         DataTable,
         ModeDisplay,
     },
@@ -103,6 +128,20 @@ export default {
             type: String,
             required: true,
         },
+        evalPeriods: {
+            type: Array,
+            default() {
+                return [];
+            },
+        },
+        mongoId: {
+            type: String,
+            required: true,
+        },
+        showEvalMode: {
+            type: Boolean,
+            default: false,
+        },
     },
     data () {
         return {
@@ -114,6 +153,9 @@ export default {
         ...mapState([
             'loggedInUser',
         ]),
+        periods () {
+            return placeEvalPeriods(this.filteredEvents, this.evalPeriods);
+        },
         filteredEvents () {
             let events = [...this.events];
 

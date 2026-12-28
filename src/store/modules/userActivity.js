@@ -13,6 +13,7 @@ export default {
         natBnEvaluations: [],
         mockApplications: [],
         mockBnEvaluations: [],
+        evalPeriods: [],
         month1Nominations: [],
         month2Nominations: [],
         month3Nominations: [],
@@ -59,6 +60,9 @@ export default {
         },
         setMockBnEvaluations (state, evaluations) {
             state.mockBnEvaluations = evaluations;
+        },
+        setEvalPeriods (state, evalPeriods) {
+            state.evalPeriods = evalPeriods;
         },
         setMonth1Nominations (state, month1Nominations) {
             state.month1Nominations = month1Nominations;

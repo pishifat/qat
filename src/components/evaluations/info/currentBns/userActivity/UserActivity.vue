@@ -38,6 +38,9 @@
                 :header="'Unique nominations'"
                 :osu-id="osuId"
                 :is-evaluation="isEvaluation"
+                :eval-periods="visibleEvalPeriods"
+                :show-eval-mode="modes.length > 1"
+                :mongo-id="mongoId"
             />
             <mapper-variety
                 :events="filterEvents(nominations, selectedMode)"
@@ -47,21 +50,33 @@
                 :events="filterEvents(nominationsDisqualified, selectedMode)"
                 :events-id="'nominationsDisqualified'"
                 :header="'Nominations disqualified'"
+                :eval-periods="visibleEvalPeriods"
+                :show-eval-mode="modes.length > 1"
+                :mongo-id="mongoId"
             />
             <nomination-resets
                 :events="filterEvents(nominationsPopped, selectedMode)"
                 :events-id="'nominationsPopped'"
                 :header="'Nominations popped'"
+                :eval-periods="visibleEvalPeriods"
+                :show-eval-mode="modes.length > 1"
+                :mongo-id="mongoId"
             />
             <nomination-resets
                 :events="filterEvents(disqualifications, selectedMode)"
                 :events-id="'disqualificationsByUser'"
                 :header="'Disqualifications done by user'"
+                :eval-periods="visibleEvalPeriods"
+                :show-eval-mode="modes.length > 1"
+                :mongo-id="mongoId"
             />
             <nomination-resets
                 :events="filterEvents(pops, selectedMode)"
                 :events-id="'popsByUser'"
                 :header="'Pops done by user'"
+                :eval-periods="visibleEvalPeriods"
+                :show-eval-mode="modes.length > 1"
+                :mongo-id="mongoId"
             />
 
             <template v-if="loggedInUser && loggedInUser.isNat">
@@ -246,8 +261,14 @@ export default {
             'natBnEvaluations',
             'mockApplications',
             'mockBnEvaluations',
+            'evalPeriods',
             'isLoading',
         ]),
+        visibleEvalPeriods () {
+            if (!this.selectedMode.length) return this.evalPeriods;
+
+            return this.evalPeriods.filter(e => e.mode == this.selectedMode);
+        },
     },
     watch: {
         unique() {
@@ -301,6 +322,7 @@ export default {
                 this.$store.commit('activity/setPops', res.pops);
                 this.$store.commit('activity/setQualityAssuranceChecks', res.qualityAssuranceChecks);
                 this.$store.commit('activity/setDisqualifiedQualityAssuranceChecks', res.disqualifiedQualityAssuranceChecks);
+                this.$store.commit('activity/setEvalPeriods', res.evalPeriods || []);
                 this.$store.commit('activity/setMonth1Nominations', res.month1Nominations);
                 this.$store.commit('activity/setMonth2Nominations', res.month2Nominations);
                 this.$store.commit('activity/setMonth3Nominations', res.month3Nominations);

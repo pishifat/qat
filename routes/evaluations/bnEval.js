@@ -19,6 +19,7 @@ const osuBot = require('../../helpers/osuBot');
 const Settings = require('../../models/settings');
 const { isNatEvaluation, userIsNatEvaluatorForMode } = require('../../shared/isNatEvaluation');
 const { filterAttributedResets } = require('../../helpers/nominationResetsAttribution');
+const { getEvalPeriods } = require('../../helpers/evalPeriods');
 const bnRiskService = require('../../services/bnRiskService');
 
 const router = express.Router();
@@ -1295,6 +1296,7 @@ router.get('/activity', async (req, res) => {
 
     res.json({
         ...await getGeneralEvents(osuId, mongoId, modes, minDate, maxDate, res.locals.userRequest.isNatOrTrialNat, res.locals.userRequest.isNat),
+        evalPeriods: await getEvalPeriods(res.locals.userRequest, mongoId, modes, minDate, maxDate),
         assignedBnApplications,
         appEvaluations,
         bnEvaluations,

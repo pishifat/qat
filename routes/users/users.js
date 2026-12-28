@@ -12,6 +12,7 @@ const Settings = require('../../models/settings');
 const middlewares = require('../../helpers/middlewares');
 const discord = require('../../helpers/discord');
 const getGeneralEvents = require('../evaluations/bnEval').getGeneralEvents;
+const { getEvalPeriods } = require('../../helpers/evalPeriods');
 const getUserModsCount = require('../../helpers/scrap').getUserModsCount;
 const findAdditionalBnMonths = require('../../helpers/scrap').findAdditionalBnMonths;
 const util = require('../../helpers/util');
@@ -1817,8 +1818,11 @@ router.get('/activity', middlewares.optionalLogin, async (req, res) => {
     const isNat = Boolean(res.locals.userRequest && res.locals.userRequest.isNat);
     const generalEvents = await getGeneralEvents(osuId, mongoId, modes, minDate, maxDate, isNatOrTrialNat, isNat);
 
+    const evalPeriods = await getEvalPeriods(res.locals.userRequest, mongoId, modes, minDate, maxDate);
+
     res.json({
         ...generalEvents,
+        evalPeriods,
         appEvaluations,
         bnEvaluations,
     });
