@@ -39,6 +39,11 @@ function canDeletePenalty(viewer, penalty) {
     return Boolean(viewer && viewer.isNat && !isPenaltyDeleted(penalty));
 }
 
+/** Penalties of NAT members are only visible to NAT leaders */
+function canViewPenalties(viewer, user) {
+    return Boolean(viewer && (viewer.isNatLeader || !user.isNat));
+}
+
 function serializePenalty(penalty, viewer) {
     const obj = penalty.toObject ? penalty.toObject() : penalty;
 
@@ -63,6 +68,10 @@ function severityLabel(severity) {
 
 function penaltyWebhook(session, color, action, penalty) {
     const user = penalty.user || {};
+
+    // penalties of NAT members are not announced
+    if (user.isNat) return;
+
     const userId = user.id || user._id;
     const fields = [
         {
@@ -81,6 +90,12 @@ function penaltyWebhook(session, color, action, penalty) {
 
 /* GET penalties for a user */
 router.get('/user/:userId', async (req, res) => {
+    const user = await User.findById(req.params.userId).orFail();
+
+    if (!canViewPenalties(res.locals.userRequest, user)) {
+        return res.json({ error: 'Only NAT leaders can view penalties of NAT members' });
+    }
+
     const query = { user: req.params.userId };
 
     if (req.query.mode) {
@@ -122,13 +137,17 @@ router.get('/user/:userId/risk', async (req, res) => {
     }
 
     const results = [];
+    const excludePenalties = !canViewPenalties(res.locals.userRequest, user);
 
     for (const mode of modes) {
-        const result = await bnRiskService.calculateBnRisk(user.id, mode);
+        const result = await bnRiskService.calculateBnRisk(user.id, mode, { excludePenalties });
 
         if (result.error) {
             return res.json({ error: result.error });
         }
+
+        // null renders as "—" rather than implying there are no penalties
+        if (excludePenalties) result.components.penalty = null;
 
         results.push({ mode, ...result });
     }

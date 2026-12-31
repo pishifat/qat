@@ -99,7 +99,9 @@ async function calculateBnRisk(userId, mode, options = {}) {
     const bnEvaluations = evaluations.filter(evaluation => !isNatEvaluation(evaluation));
 
     const [penalties, resets] = await Promise.all([
-        Penalty.find({ user: userId, mode, deletedAt: null }).sort({ createdAt: -1 }),
+        options.excludePenalties
+            ? []
+            : Penalty.find({ user: userId, mode, deletedAt: null }).sort({ createdAt: -1 }),
         getAttributedNominationResets(user.osuId, [mode], minDate, maxDate),
     ]);
 
@@ -138,6 +140,11 @@ function userIdOf(userId) {
     return userId.id || userId._id || userId;
 }
 
+/** Stored risk is listed to all NAT, so it leaves out penalties of NAT members */
+function calculateStoredUserRisk(user, mode) {
+    return calculateBnRisk(user.id, mode, { excludePenalties: user.isNat });
+}
+
 async function persistUserRisk(userId, mode, result, calculatedAt = new Date()) {
     if (!result || result.error || !isGameplayMode(mode)) return;
 
@@ -169,7 +176,8 @@ async function recalculateActiveBnEval(userId, mode) {
         result = await calculateAndStoreForEvaluation(evaluation);
     }
 
-    const userRiskResult = await calculateBnRisk(userId, mode);
+    const user = await User.findById(userIdOf(userId)).orFail();
+    const userRiskResult = await calculateStoredUserRisk(user, mode);
 
     await persistUserRisk(userId, mode, userRiskResult);
 
@@ -367,7 +375,7 @@ async function syncAllUserRisks() {
 
             for (const user of users) {
                 try {
-                    const risk = await calculateBnRisk(user.id, mode);
+                    const risk = await calculateStoredUserRisk(user, mode);
 
                     if (risk.error) {
                         userRiskSyncStatus.failed += 1;

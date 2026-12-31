@@ -99,7 +99,7 @@
                 <hr>
 
                 <penalty-history
-                    v-if="showRiskUi"
+                    v-if="showPenalties"
                     :user-id="selectedEvaluation.user.id"
                     :modes="[selectedEvaluation.mode]"
                     :lock-mode="true"
@@ -244,6 +244,18 @@ export default {
             if (this.selectedEvaluation.mode === 'none') return false;
 
             return true;
+        },
+        showPenalties () {
+            if (!this.selectedEvaluation || !this.loggedInUser) return false;
+
+            // penalties of NAT members are only visible to NAT leaders
+            if (this.isNatEval || this.selectedEvaluation.user.isNat) {
+                return Boolean(this.loggedInUser.isNatLeader)
+                    && !this.selectedEvaluation.isApplication
+                    && this.selectedEvaluation.mode !== 'none';
+            }
+
+            return this.showRiskUi;
         },
     },
     watch: {

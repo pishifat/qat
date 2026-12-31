@@ -99,11 +99,13 @@
                 />
                 <hr>
                 <notes />
-                <hr>
-                <user-penalties
-                    :refresh-nonce="penaltyNonce"
-                    @changed="onPenaltyChanged"
-                />
+                <template v-if="loggedInUser.isNatLeader || !selectedUser.isNat">
+                    <hr>
+                    <user-penalties
+                        :refresh-nonce="penaltyNonce"
+                        @changed="onPenaltyChanged"
+                    />
+                </template>
             </div>
 
             <debug-view-document
