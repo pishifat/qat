@@ -30,6 +30,7 @@ router.beforeEach(async (to, from, next) => {
         await store.dispatch('setInitialData');
     }
 
+    if (to.path.toLowerCase().startsWith('/bnrecap') && !store.state.loggedInUser?.isNatLeader) return next({ name: 'home' }); // TEMP: bn recap
     if (
         store.state.loggedInUser &&
         to.matched.some(r =>

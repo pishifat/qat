@@ -323,8 +323,25 @@ function checkTenureOverlap(history, startDate, endDate, exclusiveEnd = false) {
 function getModesFromHistory(history, startDate, endDate) {
     if (!history || history.length === 0) return [];
 
+    const modes = [...new Set(history.map(h => h.mode).filter(Boolean))];
+
+    // each mode has its own tenure, a user can hold several at once
+    return modes.filter(mode =>
+        getTenurePeriodsInRange(history.filter(h => h.mode === mode), startDate, endDate).length > 0
+    );
+}
+
+/**
+ * Get tenure periods from history entries, clipped to a date range
+ * @param {Array} history - Array of history entries for a specific group (bn or nat)
+ * @param {Date} startDate - Start of the date range
+ * @param {Date} endDate - End of the date range
+ * @returns {Array<{ start: Date, end: Date }>} - Tenure periods within the date range
+ */
+function getTenurePeriodsInRange(history, startDate, endDate) {
+    if (!history || history.length === 0) return [];
+
     const sortedHistory = [...history].sort((a, b) => new Date(a.date) - new Date(b.date));
-    const modes = new Set();
 
     // Track active periods using the same logic as getDuration
     let isActive = 0;
@@ -343,8 +360,8 @@ function getModesFromHistory(history, startDate, endDate) {
     // Pair up joined and left events
     const joinedEvents = relevantHistory.filter(h => h.kind === 'joined');
     const leftEvents = relevantHistory.filter(h => h.kind === 'left');
+    const periods = [];
 
-    // Check each tenure period for overlap and collect modes
     for (const joinedEvent of joinedEvents) {
         const periodStart = new Date(joinedEvent.date);
 
@@ -356,14 +373,14 @@ function getModesFromHistory(history, startDate, endDate) {
 
         // Check if this period overlaps with the query date range
         if (periodStart <= endDate && periodEnd >= startDate) {
-            // Add the mode from this history entry
-            if (joinedEvent.mode) {
-                modes.add(joinedEvent.mode);
-            }
+            periods.push({
+                start: periodStart < startDate ? new Date(startDate) : periodStart,
+                end: periodEnd > endDate ? new Date(endDate) : periodEnd,
+            });
         }
     }
 
-    return Array.from(modes);
+    return periods;
 }
 
 module.exports = {
@@ -374,5 +391,6 @@ module.exports = {
     findMissingContent,
     checkTenureOverlap,
     getModesFromHistory,
+    getTenurePeriodsInRange,
     generateAnonName,
 };

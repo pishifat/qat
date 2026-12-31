@@ -27,6 +27,7 @@
     "axios": "^1.13.5",
     "babel-plugin-transform-regenerator": "^6.26.0",
     "bootstrap": "^5.3.3",
+    "chart.js": "^4.6.1",
     "cheerio": "^1.0.0-rc.10",
     "connect-mongo": "^4.6.0",
     "cookie-parser": "^1.4.5",
@@ -48,6 +49,7 @@
     "node-cron": "^2.0.3",
     "sharp": "^0.34.5",
     "vue": "^3.5.28",
+    "vue-chartjs": "^5.3.4",
     "vue-router": "^4.6.4",
     "vuex": "^4.1.0",
     "ws": "^8.18.2"

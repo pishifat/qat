@@ -4,7 +4,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const moment = require('moment');
 const Aiess = require('../../models/aiess');
-const { findAdditionalBnMonths, checkTenureOverlap } = require('../../helpers/scrap');
+const { findAdditionalBnMonths, checkTenureOverlap, getModesFromHistory } = require('../../helpers/scrap');
 
 function monthsAgo(months) {
     return moment().subtract(months, 'months').toDate();
@@ -34,6 +34,23 @@ describe('checkTenureOverlap exclusiveEnd', () => {
         const monthEnd = new Date('2024-06-30T12:00:00Z');
 
         assert.equal(checkTenureOverlap(bnHistory, monthStart, monthEnd, true), true);
+    });
+});
+
+describe('getModesFromHistory', () => {
+    const start = new Date('2025-01-01T00:00:00Z');
+    const end = new Date('2026-01-01T00:00:00Z');
+    const joinedOsu = historyEntry(new Date('2020-01-01T00:00:00Z'), 'bn', 'joined', 'osu');
+    const joinedTaiko = historyEntry(new Date('2022-01-01T00:00:00Z'), 'bn', 'joined', 'taiko');
+
+    it('includes every mode held at the same time', () => {
+        assert.deepEqual(getModesFromHistory([joinedOsu, joinedTaiko], start, end), ['osu', 'taiko']);
+    });
+
+    it('excludes a mode left before the range while another is still held', () => {
+        const leftOsu = historyEntry(new Date('2023-01-01T00:00:00Z'), 'bn', 'left', 'osu');
+
+        assert.deepEqual(getModesFromHistory([joinedOsu, joinedTaiko, leftOsu], start, end), ['taiko']);
     });
 });
 

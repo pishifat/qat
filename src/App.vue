@@ -63,6 +63,11 @@
                                         <router-link class="dropdown-item" to="/grouphistory">
                                             Group History
                                         </router-link>
+                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
+                                        <router-link class="dropdown-item" to="/bnrecap">
+                                            BN Recap
+                                        </router-link>
+                                        </template> <!-- TEMP: bn recap -->
                                     </div>
                                 </li>
                                 <li class="nav-item dropdown">
@@ -139,6 +144,11 @@
                                         <router-link class="dropdown-item" to="/vetoes">
                                             Vetoes
                                         </router-link>
+                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
+                                        <router-link class="dropdown-item" to="/bnrecap">
+                                            BN Recap
+                                        </router-link>
+                                        </template> <!-- TEMP: bn recap -->
                                     </div>
                                 </li>
                             </template>
@@ -179,6 +189,11 @@
                                         <router-link class="dropdown-item" to="/grouphistory">
                                             Group History
                                         </router-link>
+                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
+                                        <router-link class="dropdown-item" to="/bnrecap">
+                                            BN Recap
+                                        </router-link>
+                                        </template> <!-- TEMP: bn recap -->
                                     </div>
                                 </li>
                                 <li class="nav-item dropdown">
@@ -240,6 +255,11 @@
                                         <router-link class="dropdown-item" to="/modrequests">
                                             Request a BN
                                         </router-link>
+                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
+                                        <router-link class="dropdown-item" to="/bnrecap">
+                                            BN Recap
+                                        </router-link>
+                                        </template> <!-- TEMP: bn recap -->
                                     </div>
                                 </li>
                                 <li class="nav-item dropdown">

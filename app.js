@@ -55,6 +55,8 @@ const groupHistoryRouter = require('./routes/groupHistory');
 const documentationRouter = require('./routes/documentation');
 const chartsRouter = require('./routes/charts');
 const penaltiesRouter = require('./routes/penalties');
+const bnRecapRouter = require('./routes/bnRecap');
+const bnRecapService = require('./services/bnRecapService');
 
 // set after all models are loaded to avoid discriminator conflicts
 mongoose.set('strictQuery', false);
@@ -159,6 +161,8 @@ apiRouter.use('/groupHistory', groupHistoryRouter);
 apiRouter.use('/docs', documentationRouter);
 apiRouter.use('/charts', chartsRouter);
 apiRouter.use('/penalties', penaltiesRouter);
+apiRouter.use('/bnRecap', middlewares.isLoggedIn, middlewares.isNatLeader); // TEMP: bn recap
+apiRouter.use('/bnRecap', bnRecapRouter);
 
 apiRouter.use('/v2/vetoes', vetoesV2Router);
 apiRouter.use('/v2/chatrooms', chatroomsV2Router);
@@ -245,6 +249,8 @@ const webhookConfig = require('./helpers/webhookConfig');
 webhookConfig.init().then(() => {
     const server = app.listen(port, () => {
         console.log(`Listening on ${port} in ${app.get('env')} mode`);
+
+        bnRecapService.init();
 
         if (config.enableAutomation) {
             automation.notifyReports.start();

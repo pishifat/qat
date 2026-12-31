@@ -46,6 +46,9 @@ const aiessSchema = new mongoose.Schema({
     qaComment: { type: String }, // temporary field added during user activity for disqualified qa checks
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
+aiessSchema.index({ beatmapsetId: 1, timestamp: -1 });
+aiessSchema.index({ userId: 1, timestamp: 1 });
+
 aiessSchema.virtual('qualityAssuranceChecks', {
     ref: 'QualityAssuranceCheck',
     localField: '_id',

@@ -985,7 +985,7 @@ router.post('/replaceUser/:id', middlewares.isNat, async (req, res) => {
     );
 });
 
-async function getGeneralEvents (osuIdInput, mongoId, modes, minDate, maxDate, includeObviousnessSeverity = true, includeCreatorGroups = false) {
+async function getGeneralEvents (osuIdInput, mongoId, modes, minDate, maxDate, includeObviousnessSeverity = true, includeCreatorGroups = false, includeRecentMonths = true) {
     const userOsuId = parseInt(osuIdInput);
 
     if (isNaN(osuIdInput)) {
@@ -1004,7 +1004,9 @@ async function getGeneralEvents (osuIdInput, mongoId, modes, minDate, maxDate, i
                 path: 'event',
                 select: 'beatmapsetId timestamp modes artistTitle creatorName creatorId',
             }),
-        Aiess.getUniqueUserEvents(userOsuId, new Date(moment().subtract(3, 'months').startOf('month')), new Date(), modes, ['nominate', 'qualify']),
+        includeRecentMonths
+            ? Aiess.getUniqueUserEvents(userOsuId, new Date(moment().subtract(3, 'months').startOf('month')), new Date(), modes, ['nominate', 'qualify'])
+            : Promise.resolve([]),
     ]);
 
     const beatmapsetIds = uniqueNominations.map(n => n.beatmapsetId);

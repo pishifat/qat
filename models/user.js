@@ -75,6 +75,8 @@ const userSchema = new mongoose.Schema({
     allQaChecks: { type: Number },
 }, { timestamps: true, toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
+userSchema.index({ osuId: 1 });
+
 class UserService extends mongoose.Model {
 
     // Groups

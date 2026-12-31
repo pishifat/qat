@@ -165,9 +165,11 @@ function discordEmbeds(req, res, next) {
         { path: 'grouphistory', title: 'Group History' },
         { path: 'publicarchive', title: 'Public Evaluation Archives' },
         { path: 'docs', title: 'Documentation' },
+        { path: 'bnrecap', title: 'BN Recap' },
     ];
 
-    const route = routes.find(r => r.path === req.path.substring(1));
+    const path = req.path.startsWith('/bnrecap/') ? 'bnrecap' : req.path.substring(1);
+    const route = routes.find(r => r.path === path);
     const notFound = !route && req.path !== '/';
 
     const title = !notFound ? route.title : 'not found :(';

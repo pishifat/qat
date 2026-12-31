@@ -12,6 +12,8 @@ const Message = () => import(/* webpackChunkName: "public", webpackPrefetch: tru
 const GroupHistory = () => import(/* webpackChunkName: "public", webpackPrefetch: true */ './pages/GroupHistoryPage.vue');
 const PublicEvalArchive = () => import(/* webpackChunkName: "public", webpackPrefetch: true */ './pages/PublicEvalArchivePage.vue');
 const MarkdownPage = () => import(/* webpackChunkName: "public", webpackPrefetch: true */ './pages/MarkdownPage.vue');
+const BnRecapLanding = () => import(/* webpackChunkName: "public", webpackPrefetch: true */ './pages/BnRecapLandingPage.vue');
+const BnRecap = () => import(/* webpackChunkName: "public", webpackPrefetch: true */ './pages/BnRecapPage.vue');
 
 import discussionLegacyRedirect from './utils/discussionLegacyRedirect';
 
@@ -65,6 +67,8 @@ const routes = [
     { path: '/grouphistory', component: GroupHistory, meta: { title: 'Group History', public: true } },
     { path: '/publicarchive', component: PublicEvalArchive, meta: { title: 'Public Evaluation Archives', public: true } },
     { path: '/markdown', component: MarkdownPage, meta: { title: 'Markdown Editor', public: true } },
+    { path: '/bnrecap', component: BnRecapLanding, meta: { title: 'BN Recap', public: true } },
+    { path: '/bnrecap/:year/:osuId', component: BnRecap, name: 'bnRecap', meta: { title: 'BN Recap', public: true } },
 
     // BN/NAT
     { path: '/appeval', component: AppEvalPage, meta: { title: 'BN Application Evaluations', requiresBnOrNat: true } },

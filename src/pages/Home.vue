@@ -1,6 +1,20 @@
 <template>
     <div>
         <announcements />
+        <template v-if="loggedInUser && loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
+        <router-link v-if="loggedInUser" to="/bnrecap" class="card card-body recap-banner mb-2 d-flex flex-row align-items-center text-decoration-none">
+            <i class="fas fa-chart-line recap-banner-icon me-3 me-sm-4" />
+            <div class="flex-grow-1">
+                <h4 class="mb-1">
+                    BN Recap {{ recapYear }}
+                </h4>
+                <div class="small">
+                    Look back at a year of nominations: your top mappers, nomination partners, busiest days, and more.
+                </div>
+            </div>
+            <i class="fas fa-angle-right fa-lg ms-3" />
+        </router-link>
+        </template> <!-- TEMP: bn recap -->
         <section class="card card-body">
             <h4 class="mx-auto mb-3">
                 Current Beatmap Nominators
@@ -54,6 +68,7 @@
 
 <script>
 import { mapState } from 'vuex';
+import enums from 'shared/enums';
 import evaluations from '../mixins/evaluations';
 import usersHomeModule from '../store/usersHome';
 import ToastMessages from '../components/ToastMessages.vue';
@@ -70,6 +85,11 @@ export default {
         UserInfo,
     },
     mixins: [ evaluations ],
+    data () {
+        return {
+            recapYear: enums.BnRecap.MAX_YEAR,
+        };
+    },
     computed: {
         ...mapState([
             'allUsersByMode',
@@ -123,3 +143,21 @@ export default {
     },
 };
 </script>
+
+<style scoped>
+.recap-banner {
+    color: inherit;
+    background-color: #225d5a;
+    transition: background-color 120ms linear;
+}
+
+.recap-banner:hover {
+    color: inherit;
+    background-color: #296e6b;
+}
+
+.recap-banner-icon {
+    font-size: 2.5rem;
+    color: #27b6b3;
+}
+</style>

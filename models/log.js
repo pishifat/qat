@@ -57,7 +57,7 @@ class LogService
                     ? extraInfo
                     : JSON.stringify(extraInfo),
         });
-        log.save();
+        log.save().catch(error => console.log('Log save error', error));
     }
 
     /**
@@ -75,7 +75,7 @@ class LogService
             user: userId,
             isError: true,
         });
-        log.save();
+        log.save().catch(error => console.log('Log save error', error));
     }
 
 }

@@ -84,6 +84,20 @@ export const ManiaStylePreferences = ['rice', 'long notes', 'hybrid', 'SV heavy'
 export const ManiaKeymodePreferences = ['4K', '7K', 'other keymode'];
 export const Languages = ['afrikaans', 'arabic', 'belarusian', 'cantonese', 'catalan', 'chinese', 'danish', 'dutch', 'estonian', 'filipino', 'finnish', 'french', 'galician', 'german', 'hebrew', 'indonesian', 'italian', 'japanese', 'korean', 'lithuanian', 'malay', 'polish', 'portuguese', 'romanian', 'russian', 'serbian', 'spanish', 'swedish', 'telugu', 'thai', 'turkish', 'ukrainian', 'urdu', 'vietnamese'];
 
+// bump MAX_YEAR each year, and VERSION when recap stats change (marks old recaps as outdated)
+export const BnRecap = {
+    MIN_YEAR: 2021,
+    MAX_YEAR: 2026,
+    VERSION: 1,
+    CONCURRENCY: 1,
+    SR_DRAIN_MIN_COVERAGE: 0.8,
+    // data that wasn't collected yet, everything else is enabled
+    YEAR_FEATURES: {
+        2021: { genreLanguage: false, srDrain: false },
+        2022: { srDrain: false },
+    },
+};
+
 // Default export
 const enums = {
     EvaluationKind,
@@ -106,6 +120,7 @@ const enums = {
     ManiaStylePreferences,
     ManiaKeymodePreferences,
     Languages,
+    BnRecap,
 };
 
 export default enums; 
