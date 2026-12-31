@@ -456,13 +456,13 @@ describe('bnRiskEngine', () => {
     });
 
     it('looks up interpolated SEV weights', () => {
-        assert.equal(getSevBase(0, 1), 1);
-        assert.equal(getSevBase(0, 3), 6);
-        assert.equal(getSevBase(1, 1), 6);
-        assert.equal(getSevBase(1, 3), 18);
-        assert.equal(getSevBase(2, 0), 2);
-        assert.equal(getSevBase(2, 1), 9);
-        assert.equal(getSevBase(2, 3), 27);
+        assert.equal(getSevBase(0, 1), 6);
+        assert.equal(getSevBase(0, 3), 18);
+        assert.equal(getSevBase(1, 1), 12);
+        assert.equal(getSevBase(1, 3), 36);
+        assert.equal(getSevBase(2, 0), 16);
+        assert.equal(getSevBase(2, 1), 28);
+        assert.equal(getSevBase(2, 3), 64);
         assert.equal(getSevBase(null, 2), 0);
     });
 });
