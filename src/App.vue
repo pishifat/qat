@@ -20,297 +20,31 @@
 
                     <div id="navbar" class="collapse navbar-collapse justify-content-center">
                         <ul class="navbar-nav">
-                            <!-- this is going to be very repetitive and i don't care. optimizing makes organization a pain -->
-
-                            <!-- everyone -->
-                            <li class="nav-item">
-                                <router-link class="nav-link" to="/home">
-                                    Home
+                            <li
+                                v-for="item in navItems"
+                                :key="item.label"
+                                class="nav-item"
+                                :class="{ dropdown: item.children }"
+                            >
+                                <template v-if="item.children">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                        {{ item.label + ' ' }} <!-- trailing space separates the label from the caret -->
+                                    </a>
+                                    <div class="dropdown-menu">
+                                        <router-link
+                                            v-for="child in item.children"
+                                            :key="child.to"
+                                            class="dropdown-item"
+                                            :to="child.to"
+                                        >
+                                            {{ child.label }}
+                                        </router-link>
+                                    </div>
+                                </template>
+                                <router-link v-else class="nav-link" :to="item.to">
+                                    {{ item.label }}
                                 </router-link>
                             </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" to="/bnapps">
-                                    BN Application
-                                </router-link>
-                            </li>
-                            <li class="nav-item">
-                                <router-link class="nav-link" to="/users">
-                                    BN/NAT listing
-                                </router-link>
-                            </li>
-
-                            <!-- normal user -->
-                            <template v-if="!loggedInUser.hasBasicAccess && !loggedInUser.hasFullReadAccess">
-                                <li class="nav-item">
-                                    <router-link class="nav-link" to="/modrequests">
-                                        Request a BN
-                                    </router-link>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Other
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/reports">
-                                            Reports
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/vetoes">
-                                            Vetoes
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/contentreview">
-                                            Content Review (read-only)
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/grouphistory">
-                                            Group History
-                                        </router-link>
-                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
-                                        <router-link class="dropdown-item" to="/bnrecap">
-                                            BN Recap
-                                        </router-link>
-                                        </template> <!-- TEMP: bn recap -->
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Evaluations
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/publicarchive">
-                                            Public Evaluation Archives
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/yourevals">
-                                            Your Evaluations
-                                        </router-link>
-                                    </div>
-                                </li>
-                            </template>
-
-                            <!-- BN -->
-
-                            <template v-else-if="loggedInUser.hasBasicAccess && !loggedInUser.hasFullReadAccess">
-                                <li class="nav-item">
-                                    <router-link class="nav-link" to="/modrequests">
-                                        Request a BN
-                                    </router-link>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Other
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/reports">
-                                            Reports
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/grouphistory">
-                                            Group History
-                                        </router-link>
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Evaluations
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/publicarchive">
-                                            Public Evaluation Archives
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/yourevals">
-                                            Your Evaluations
-                                        </router-link>
-                                        <span v-if="loggedInUser.isBnEvaluator">
-                                            <router-link class="dropdown-item" to="/appeval">
-                                                Applications
-                                            </router-link>
-                                            <router-link class="dropdown-item" to="/bneval">
-                                                Current BNs
-                                            </router-link>
-                                            <router-link v-if="loggedInUser.isTrialNat" class="dropdown-item" to="/evalarchive">
-                                                Archive
-                                            </router-link>
-                                        </span>
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        BN pages
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/contentreview">
-                                            Content Review
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/discussionvote">
-                                            Discussion Votes
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/vetoes">
-                                            Vetoes
-                                        </router-link>
-                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
-                                        <router-link class="dropdown-item" to="/bnrecap">
-                                            BN Recap
-                                        </router-link>
-                                        </template> <!-- TEMP: bn recap -->
-                                    </div>
-                                </li>
-                            </template>
-
-                            <!-- GMT -->
-
-                            <template v-else-if="loggedInUser.hasFullReadAccess && !loggedInUser.isNat">
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Reports
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/reports">
-                                            Reports
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/managereports">
-                                            Manage Reports
-                                        </router-link>
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Other
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/modrequests">
-                                            Request a BN
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/contentreview">
-                                            Content Review
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/discussionvote">
-                                            Discussion Votes
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/vetoes">
-                                            Vetoes {{ loggedInUser.isBn ? '' : '(read-only)' }}
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/grouphistory">
-                                            Group History
-                                        </router-link>
-                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
-                                        <router-link class="dropdown-item" to="/bnrecap">
-                                            BN Recap
-                                        </router-link>
-                                        </template> <!-- TEMP: bn recap -->
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Evaluations
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/yourevals">
-                                            Your Evaluations
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/publicarchive">
-                                            Public Evaluation Archives
-                                        </router-link>
-                                        <span v-if="loggedInUser.isTrialNat">
-                                            <router-link class="dropdown-item" to="/appeval">
-                                                Applications
-                                            </router-link>
-                                            <router-link class="dropdown-item" to="/bneval">
-                                                Current BNs
-                                            </router-link>
-                                            <router-link class="dropdown-item" to="/evalarchive">
-                                                Archive
-                                            </router-link>
-                                        </span>
-                                    </div>
-                                </li>
-                            </template>
-
-                            <!-- NAT -->
-
-                            <template v-else-if="loggedInUser.hasFullReadAccess">
-                                <li v-if="loggedInUser.hasFullReadAccess" class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Reports
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/reports">
-                                            Reports
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/managereports">
-                                            Manage Reports
-                                        </router-link>
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Other
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/vetoes">
-                                            Vetoes
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/contentreview">
-                                            Content Review
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/discussionvote">
-                                            Discussion Votes
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/modrequests">
-                                            Request a BN
-                                        </router-link>
-                                        <template v-if="loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
-                                        <router-link class="dropdown-item" to="/bnrecap">
-                                            BN Recap
-                                        </router-link>
-                                        </template> <!-- TEMP: bn recap -->
-                                    </div>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Evaluations
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/appeval">
-                                            Applications
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/bneval">
-                                            Current BNs
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/evalarchive">
-                                            Archives
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/publicarchive">
-                                            Public Archives
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/datacollection">
-                                            Manage Resets
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/yourevals">
-                                            Your Evaluations
-                                        </router-link>
-                                    </div>
-                                </li>
-                                <li class="nav-item">
-                                    <router-link class="nav-link" to="/docs">
-                                        Docs
-                                    </router-link>
-                                </li>
-                                <li class="nav-item">
-                                    <router-link class="nav-link" to="/spam">
-                                        Spam
-                                    </router-link>
-                                </li>
-                                <li class="nav-item dropdown">
-                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                                        Logs
-                                    </a>
-                                    <div class="dropdown-menu">
-                                        <router-link class="dropdown-item" to="/logs">
-                                            BN website logs
-                                        </router-link>
-                                        <router-link class="dropdown-item" to="/grouphistory">
-                                            Group History
-                                        </router-link>
-                                    </div>
-                                </li>
-                            </template>
 
                             <li v-if="loggedInUser.isPishifat" class="nav-item">
                                 <a
@@ -411,6 +145,113 @@ import LoadingPage from './components/LoadingPage.vue';
 import SettingsModal from './components/settingsModal/SettingsModal.vue';
 import DebugModal from './components/debugModal/DebugModal.vue';
 
+/**
+ * Navbar layout for each role. Items with a falsy `show` are hidden, items without one are always visible.
+ */
+const navLayouts = {
+    user: (user) => [
+        { label: 'Request a BN', to: '/modrequests' },
+        { label: 'Other', children: [
+            { label: 'Reports', to: '/reports' },
+            { label: 'Vetoes', to: '/vetoes' },
+            { label: 'Content Review (read-only)', to: '/contentreview' },
+            { label: 'Group History', to: '/grouphistory' },
+            bnRecap(user),
+        ] },
+        { label: 'Evaluations', children: [
+            { label: 'Public Evaluation Archives', to: '/publicarchive' },
+            { label: 'Your Evaluations', to: '/yourevals' },
+        ] },
+    ],
+    bn: (user) => [
+        { label: 'Request a BN', to: '/modrequests' },
+        { label: 'Other', children: [
+            { label: 'Reports', to: '/reports' },
+            { label: 'Group History', to: '/grouphistory' },
+        ] },
+        { label: 'Evaluations', children: [
+            { label: 'Public Evaluation Archives', to: '/publicarchive' },
+            { label: 'Your Evaluations', to: '/yourevals' },
+            { label: 'Applications', to: '/appeval', show: user.isBnEvaluator },
+            { label: 'Current BNs', to: '/bneval', show: user.isBnEvaluator },
+            { label: 'Archive', to: '/evalarchive', show: user.isBnEvaluator && user.isTrialNat },
+        ] },
+        { label: 'BN pages', children: [
+            { label: 'Content Review', to: '/contentreview' },
+            { label: 'Discussion Votes', to: '/discussionvote' },
+            { label: 'Vetoes', to: '/vetoes' },
+            bnRecap(user),
+        ] },
+    ],
+    gmt: (user) => [
+        { label: 'Reports', children: [
+            { label: 'Reports', to: '/reports' },
+            { label: 'Manage Reports', to: '/managereports' },
+        ] },
+        { label: 'Other', children: [
+            { label: 'Request a BN', to: '/modrequests' },
+            { label: 'Content Review', to: '/contentreview' },
+            { label: 'Discussion Votes', to: '/discussionvote' },
+            { label: user.isBn ? 'Vetoes' : 'Vetoes (read-only)', to: '/vetoes' },
+            { label: 'Group History', to: '/grouphistory' },
+            bnRecap(user),
+        ] },
+        { label: 'Evaluations', children: [
+            { label: 'Your Evaluations', to: '/yourevals' },
+            { label: 'Public Evaluation Archives', to: '/publicarchive' },
+            { label: 'Applications', to: '/appeval', show: user.isNatOrTrialNat },
+            { label: 'Current BNs', to: '/bneval', show: user.isNatOrTrialNat },
+            { label: 'Archive', to: '/evalarchive', show: user.isNatOrTrialNat },
+        ] },
+    ],
+    nat: (user) => [
+        { label: 'Reports', children: [
+            { label: 'Reports', to: '/reports' },
+            { label: 'Manage Reports', to: '/managereports' },
+        ] },
+        { label: 'Other', children: [
+            { label: 'Vetoes', to: '/vetoes' },
+            { label: 'Content Review', to: '/contentreview' },
+            { label: 'Discussion Votes', to: '/discussionvote' },
+            { label: 'Request a BN', to: '/modrequests' },
+            bnRecap(user),
+        ] },
+        { label: 'Evaluations', children: [
+            { label: 'Applications', to: '/appeval' },
+            { label: 'Current BNs', to: '/bneval' },
+            { label: 'Archives', to: '/evalarchive' },
+            { label: 'Public Archives', to: '/publicarchive' },
+            { label: 'Manage Resets', to: '/datacollection' },
+            { label: 'Your Evaluations', to: '/yourevals' },
+        ] },
+        { label: 'Docs', to: '/docs' },
+        { label: 'Spam', to: '/spam' },
+        { label: 'Logs', children: [
+            { label: 'BN website logs', to: '/logs' },
+            { label: 'Group History', to: '/grouphistory' },
+        ] },
+    ],
+};
+
+// TEMP: bn recap
+function bnRecap (user) {
+    return { label: 'BN Recap', to: '/bnrecap', show: user.isNatLeader };
+}
+
+function getNavRole (user) {
+    if (user.isNat) return 'nat';
+    if (user.hasFullReadAccess) return 'gmt';
+    if (user.hasBasicAccess) return 'bn';
+
+    return 'user';
+}
+
+function filterVisible (items) {
+    return items
+        .filter(item => !('show' in item) || item.show)
+        .map(item => item.children ? { ...item, children: filterVisible(item.children) } : item);
+}
+
 export default {
     components: {
         LoadingPage,
@@ -429,6 +270,17 @@ export default {
         /** @returns {boolean} */
         isPublicPage () {
             return this.$route.meta.public;
+        },
+        /** @returns {object[]} */
+        navItems () {
+            if (!this.loggedInUser) return [];
+
+            return filterVisible([
+                { label: 'Home', to: '/home' },
+                { label: 'BN Application', to: '/bnapps' },
+                { label: 'BN/NAT listing', to: '/users' },
+                ...navLayouts[getNavRole(this.loggedInUser)](this.loggedInUser),
+            ]);
         },
     },
     methods: {
