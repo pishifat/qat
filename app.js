@@ -161,7 +161,6 @@ apiRouter.use('/groupHistory', groupHistoryRouter);
 apiRouter.use('/docs', documentationRouter);
 apiRouter.use('/charts', chartsRouter);
 apiRouter.use('/penalties', penaltiesRouter);
-apiRouter.use('/bnRecap', middlewares.isLoggedIn, middlewares.isNatLeader); // TEMP: bn recap
 apiRouter.use('/bnRecap', bnRecapRouter);
 
 apiRouter.use('/v2/vetoes', vetoesV2Router);

@@ -1,7 +1,6 @@
 <template>
     <div>
         <announcements />
-        <template v-if="loggedInUser && loggedInUser.isNatLeader"> <!-- TEMP: bn recap -->
         <router-link v-if="loggedInUser" to="/bnrecap" class="card card-body recap-banner mb-2 d-flex flex-row align-items-center text-decoration-none">
             <i class="fas fa-chart-line recap-banner-icon me-3 me-sm-4" />
             <div class="flex-grow-1">
@@ -14,7 +13,6 @@
             </div>
             <i class="fas fa-angle-right fa-lg ms-3" />
         </router-link>
-        </template> <!-- TEMP: bn recap -->
         <section class="card card-body">
             <h4 class="mx-auto mb-3">
                 Current Beatmap Nominators

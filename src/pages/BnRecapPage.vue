@@ -89,7 +89,7 @@
                             </div>
                         </section>
 
-                        <section v-if="view.isOutdated || (view.canGenerate && recap.status === 'done')" class="card card-body py-2 small d-flex flex-row align-items-center justify-content-between">
+                        <section v-if="view.canGenerate && recap.status === 'done'" class="card card-body py-2 small d-flex flex-row align-items-center justify-content-between">
                             <span class="text-secondary">
                                 <template v-if="view.isOutdated">This recap was generated with an older version.</template>
                                 <template v-else>Generated {{ toStandardDate(recap.completedAt) }}.</template>

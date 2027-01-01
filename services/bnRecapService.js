@@ -469,8 +469,8 @@ function canGenerate(recap, targetUser, viewer, eligible) {
 
     if (!isOwner(targetUser, viewer) && !viewer.isNat) return false;
 
-    if (!recap || recap.status === 'failed' || isOutdated(recap)) return true;
-    if (recap.status === 'done') return viewer.isNat;
+    if (!recap || recap.status === 'failed') return true;
+    if (recap.status === 'done') return Boolean(viewer.isNatLeader);
 
     return false;
 }

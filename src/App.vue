@@ -149,14 +149,14 @@ import DebugModal from './components/debugModal/DebugModal.vue';
  * Navbar layout for each role. Items with a falsy `show` are hidden, items without one are always visible.
  */
 const navLayouts = {
-    user: (user) => [
+    user: () => [
         { label: 'Request a BN', to: '/modrequests' },
         { label: 'Other', children: [
             { label: 'Reports', to: '/reports' },
             { label: 'Vetoes', to: '/vetoes' },
             { label: 'Content Review (read-only)', to: '/contentreview' },
             { label: 'Group History', to: '/grouphistory' },
-            bnRecap(user),
+            { label: 'BN Recap', to: '/bnrecap' },
         ] },
         { label: 'Evaluations', children: [
             { label: 'Public Evaluation Archives', to: '/publicarchive' },
@@ -180,7 +180,7 @@ const navLayouts = {
             { label: 'Content Review', to: '/contentreview' },
             { label: 'Discussion Votes', to: '/discussionvote' },
             { label: 'Vetoes', to: '/vetoes' },
-            bnRecap(user),
+            { label: 'BN Recap', to: '/bnrecap' },
         ] },
     ],
     gmt: (user) => [
@@ -194,7 +194,7 @@ const navLayouts = {
             { label: 'Discussion Votes', to: '/discussionvote' },
             { label: user.isBn ? 'Vetoes' : 'Vetoes (read-only)', to: '/vetoes' },
             { label: 'Group History', to: '/grouphistory' },
-            bnRecap(user),
+            { label: 'BN Recap', to: '/bnrecap' },
         ] },
         { label: 'Evaluations', children: [
             { label: 'Your Evaluations', to: '/yourevals' },
@@ -204,7 +204,7 @@ const navLayouts = {
             { label: 'Archive', to: '/evalarchive', show: user.isNatOrTrialNat },
         ] },
     ],
-    nat: (user) => [
+    nat: () => [
         { label: 'Reports', children: [
             { label: 'Reports', to: '/reports' },
             { label: 'Manage Reports', to: '/managereports' },
@@ -214,7 +214,7 @@ const navLayouts = {
             { label: 'Content Review', to: '/contentreview' },
             { label: 'Discussion Votes', to: '/discussionvote' },
             { label: 'Request a BN', to: '/modrequests' },
-            bnRecap(user),
+            { label: 'BN Recap', to: '/bnrecap' },
         ] },
         { label: 'Evaluations', children: [
             { label: 'Applications', to: '/appeval' },
@@ -232,11 +232,6 @@ const navLayouts = {
         ] },
     ],
 };
-
-// TEMP: bn recap
-function bnRecap (user) {
-    return { label: 'BN Recap', to: '/bnrecap', show: user.isNatLeader };
-}
 
 function getNavRole (user) {
     if (user.isNat) return 'nat';
