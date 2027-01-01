@@ -79,6 +79,7 @@
 </template>
 
 <script>
+import { isBnRecapSeason } from '../../filters';
 import RecapQueueRow from './RecapQueueRow.vue';
 
 const ACTIVE_POLL_INTERVAL = 3000;
@@ -132,7 +133,7 @@ export default {
             this.schedulePoll();
         },
         schedulePoll () {
-            if (document.visibilityState !== 'visible') return;
+            if (!isBnRecapSeason() || document.visibilityState !== 'visible') return;
 
             this.pollTimeout = setTimeout(this.load, this.isActive ? ACTIVE_POLL_INTERVAL : IDLE_POLL_INTERVAL);
         },

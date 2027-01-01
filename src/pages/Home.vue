@@ -1,7 +1,7 @@
 <template>
     <div>
         <announcements />
-        <router-link v-if="loggedInUser" to="/bnrecap" class="card card-body recap-banner mb-2 d-flex flex-row align-items-center text-decoration-none">
+        <router-link v-if="loggedInUser && isRecapSeason" to="/bnrecap" class="card card-body recap-banner mb-2 d-flex flex-row align-items-center text-decoration-none">
             <i class="fas fa-chart-line recap-banner-icon me-3 me-sm-4" />
             <div class="flex-grow-1">
                 <h4 class="mb-1">
@@ -67,6 +67,7 @@
 <script>
 import { mapState } from 'vuex';
 import enums from 'shared/enums';
+import { isBnRecapSeason } from '../filters';
 import evaluations from '../mixins/evaluations';
 import usersHomeModule from '../store/usersHome';
 import ToastMessages from '../components/ToastMessages.vue';
@@ -86,6 +87,7 @@ export default {
     data () {
         return {
             recapYear: enums.BnRecap.MAX_YEAR,
+            isRecapSeason: isBnRecapSeason(),
         };
     },
     computed: {

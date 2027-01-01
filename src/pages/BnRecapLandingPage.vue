@@ -45,6 +45,9 @@
                                 Create my {{ year }} recap
                             </button>
                         </template>
+                        <div v-if="!isRecapSeason && isPending(ownRecap)" class="small text-secondary mt-2">
+                            Refresh the page in a bit to check on it.
+                        </div>
                     </template>
                 </div>
 
@@ -72,8 +75,8 @@
                     </button>
                 </template>
 
-                <div class="row g-3 mt-0">
-                    <div class="col-lg-6">
+                <div class="row g-3 mt-0 justify-content-center">
+                    <div v-if="isRecapSeason" class="col-lg-6">
                         <div class="card card-body h-100">
                             <recap-queue ref="queue" @update="onQueueUpdate" />
                         </div>
@@ -114,6 +117,7 @@
 <script>
 import { mapState } from 'vuex';
 import enums from 'shared/enums';
+import { isBnRecapSeason } from '../filters';
 import ToastMessages from '../components/ToastMessages.vue';
 import RecapQueue from '../components/bnRecap/RecapQueue.vue';
 
@@ -128,6 +132,7 @@ export default {
     data () {
         return {
             year: BnRecap.MAX_YEAR,
+            isRecapSeason: isBnRecapSeason(),
             userInput: '',
             ownRecaps: null,
         };

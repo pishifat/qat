@@ -52,7 +52,7 @@
                             Generating recap...
                         </div>
                         <div class="small text-secondary">
-                            This page will update automatically.
+                            {{ isRecapSeason ? 'This page will update automatically.' : 'Refresh the page in a bit to check on it.' }}
                         </div>
                     </section>
 
@@ -169,6 +169,7 @@
 <script>
 import { mapState } from 'vuex';
 import enums from 'shared/enums';
+import { isBnRecapSeason } from '../filters';
 import ToastMessages from '../components/ToastMessages.vue';
 import RecapHero from '../components/bnRecap/RecapHero.vue';
 import RecapStatTiles from '../components/bnRecap/RecapStatTiles.vue';
@@ -211,6 +212,7 @@ export default {
             loadId: 0,
             minYear: BnRecap.MIN_YEAR,
             maxYear: BnRecap.MAX_YEAR,
+            isRecapSeason: isBnRecapSeason(),
         };
     },
     computed: {
@@ -294,7 +296,7 @@ export default {
         schedulePoll (failed) {
             clearTimeout(this.pollTimeout);
 
-            if (!this.isPending || document.visibilityState !== 'visible') return;
+            if (!isBnRecapSeason() || !this.isPending || document.visibilityState !== 'visible') return;
 
             const isSlow = failed || this.recap.queuePosition > NEAR_FRONT_POSITION;
             this.pollTimeout = setTimeout(() => this.load(false), isSlow ? SLOW_POLL_INTERVAL : POLL_INTERVAL);

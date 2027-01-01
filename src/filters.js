@@ -49,3 +49,11 @@ export function formatMode (mode) {
     else if (mode == 'osu') return 'osu!';
     else return 'osu!' + mode;
 }
+
+/**
+ * BN recaps are only promoted in january (UTC, same as the recap years)
+ * @returns {boolean}
+ */
+export function isBnRecapSeason () {
+    return new Date().getUTCMonth() === 0;
+}
