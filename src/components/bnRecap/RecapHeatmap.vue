@@ -23,7 +23,7 @@
                     v-for="cell in cells"
                     :key="cell.key"
                     class="recap-heatmap-cell"
-                    data-bs-toggle="tooltip"
+                    :data-bs-toggle="cell.tooltip && 'tooltip'"
                     :title="cell.tooltip"
                     :style="{ backgroundColor: cellColor(cell.count), gridRow: cell.row, gridColumn: cell.column }"
                 />
@@ -96,7 +96,7 @@ export default {
                 cells.push({
                     key,
                     count,
-                    tooltip: `${count || 'No'} nomination${count === 1 ? '' : 's'} on ${day.format('ddd, MMMM D, YYYY')}`,
+                    tooltip: count ? `${count} nomination${count === 1 ? '' : 's'} on ${day.format('ddd, MMMM D, YYYY')}` : null,
                     row: (index % 7) + ROW_OFFSET,
                     column: Math.floor(index / 7) + COLUMN_OFFSET,
                 });
@@ -131,6 +131,7 @@ export default {
 <style scoped>
 .recap-heatmap-scroll {
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 .recap-heatmap {
@@ -140,7 +141,7 @@ export default {
     grid-auto-rows: auto;
     grid-auto-columns: minmax(10px, 1fr);
     gap: 3px;
-    min-width: 600px;
+    min-width: max-content;
 }
 
 .recap-heatmap-month {
@@ -150,8 +151,10 @@ export default {
 
 .recap-heatmap-day {
     font-size: 0.7rem;
-    display: flex;
-    align-items: center;
+    /* zero height so the text can't stretch rows taller than the cells */
+    height: 0;
+    line-height: 0;
+    align-self: center;
     padding-right: 4px;
 }
 
